@@ -1,8 +1,7 @@
-/**
+﻿/**
  * Main Server File for MoodMeal Application
  * Sets up Express server, connects to MongoDB, and configures middleware
  */
-
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');

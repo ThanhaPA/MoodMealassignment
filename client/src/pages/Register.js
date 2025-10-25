@@ -51,11 +51,14 @@ const Register = () => {
 
     try {
       const registrationData = {
-        name: `${formData.firstName} ${formData.lastName}`.trim(),
-        email: formData.email,
+        username: formData.username?.trim(),
+        firstName: formData.firstName?.trim(),
+        lastName: formData.lastName?.trim(),
+        email: formData.email?.toLowerCase().trim(),
         password: formData.password
       };
-      
+
+      // send username / firstName / lastName as server expects
       await register(registrationData);
       navigate('/mood-input');
     } catch (error) {

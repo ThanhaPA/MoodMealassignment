@@ -20,11 +20,12 @@ const SuggestedMeals = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Get mood from URL query parameter
+  // Get mood from URL query parameter and normalize
   const moodType = searchParams.get('mood');
+  const normalizedMoodType = moodType ? moodType.toString().toLowerCase().trim() : null;
 
   useEffect(() => {
-    if (moodType) {
+    if (normalizedMoodType) {
       fetchMealSuggestions();
     } else if (moodId) {
       fetchMoodData();
@@ -39,16 +40,28 @@ const SuggestedMeals = () => {
       setLoading(true);
       // Create a mock mood object for display purposes
       setMood({
-        moodType: moodType,
+        moodType: normalizedMoodType,
         intensity: 7, // Default intensity
         timeOfDay: 'current',
         description: `Feeling ${moodType} today!`
       });
 
       // Fetch meal suggestions based on mood
-      const response = await mealAPI.getMealSuggestions(moodType);
-      if (response.data && response.data.meals) {
-        setMeals(response.data.meals);
+      const data = await mealAPI.getMealSuggestions(normalizedMoodType);
+      // mealAPI / server may return different shapes depending on endpoint/version:
+      // - { meals: [...] }
+      // - { data: { meals: [...] } }
+      // - { data: { suggestions: [...] } }
+      // - { suggestions: [...] }
+      // - plain array
+      const mealsList =
+        data.meals ||
+        data.suggestions ||
+        data.data?.meals ||
+        data.data?.suggestions ||
+        (Array.isArray(data) ? data : null);
+      if (Array.isArray(mealsList) && mealsList.length > 0) {
+        setMeals(mealsList);
       } else {
         setError('No meal suggestions found for this mood');
       }

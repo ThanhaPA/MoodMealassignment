@@ -28,7 +28,9 @@ const mealSchema = new mongoose.Schema({
     trim: true,
     validate: {
       validator: function(v) {
-        return /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i.test(v);
+  // allow image URLs with or without an explicit file extension (accept
+  // Unsplash-style URLs that include query params but no extension)
+  return /^https?:\/\/.+(\.(jpg|jpeg|png|gif|webp))?(\?.*)?$/i.test(v);
       },
       message: 'Please provide a valid image URL'
     }

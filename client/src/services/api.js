@@ -46,16 +46,16 @@ api.interceptors.response.use(
 export const authAPI = {
   async login(data) {
     const response = await api.post('/users/login', data);
-    // Backend returns { success: true, token: ..., user: ... }
-    // Return the data directly for AuthContext to use
-    return response.data;
+    // Backend returns { status: 'success', data: { user, token } }
+    // Return the inner data object so AuthContext receives { user, token }
+    return response.data.data;
   },
 
   async register(data) {
     const response = await api.post('/users/register', data);
-    // Backend returns { success: true, token: ..., user: ... }
-    // Return the data directly for AuthContext to use
-    return response.data;
+    // Backend returns { status: 'success', data: { user, token } }
+    // Return the inner data object so AuthContext receives { user, token }
+    return response.data.data;
   },
 
   async getProfile() {
